@@ -110,6 +110,10 @@ cdef class NevuCobject:
         cdef PyObject* p_ptr = PyDict_GetItem(self._params_map, name)
         return <Param>p_ptr
 
+    cdef inline object c_get_param_value_direct(self, str name):
+        cdef PyObject* p_ptr = PyDict_GetItem(self._params_map, name)
+        return (<Param>p_ptr).value
+
     cpdef Param get_param(self, str name):
         cdef PyObject* p_ptr = PyDict_GetItem(self._params_map, name)
 
@@ -218,7 +222,7 @@ cdef class NevuCobject:
             self.animation_manager.update()
 
     cdef inline void _update_core_end(self):
-        if self._inner_active and self._active and not self._sended_z_link and nevu_state.window != None:
+        if self._inner_active and self._visible and self._active and not self._sended_z_link and nevu_state.window != None:
             self._sended_z_link = True
             self._z_request = ZRequest.new(
                 self,
@@ -267,10 +271,10 @@ cdef class NevuCobject:
     def _notify(self, bind_type: Bind, *args):
         if self.animation_manager:
             self.animation_manager.call(bind_type)
-        if not self._system_callbacks: return
-        if not self.callbacks: return
-        self._system_callbacks.run(bind_type, self, *args)
-        self.callbacks.run(bind_type, self, *args)
+        if self._system_callbacks:
+            self._system_callbacks.run(bind_type, self, *args)
+        if self.callbacks:
+            self.callbacks.run(bind_type, self, *args)
 
     cdef inline void _c_run_callbacks(self, bind_type, args = None):
         callbacks = self.callbacks

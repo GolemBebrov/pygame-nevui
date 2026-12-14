@@ -65,3 +65,4 @@ cdef class NevuCobject:
     cdef inline void _c_run_callbacks(self, bind_type, args = None)
     cdef inline void _update_core(self)
     cdef inline void _update_core_end(self)
+    cdef inline object c_get_param_value_direct(self, str name)
