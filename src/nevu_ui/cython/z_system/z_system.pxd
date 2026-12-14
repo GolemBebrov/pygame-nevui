@@ -1,47 +1,29 @@
-cimport numpy as np
-from nevu_ui.cython.vector2.vector2 cimport Vector2
+cimport cython
+
+from nevu_ui.cython.vector2.vector2 cimport Vector2, nv_vector2_t
+from nevu_ui.cython.rect.rect cimport Rect
 from nevu_ui.cython.nevucobject.nevucobject cimport NevuCobject
 
-cdef class ZRequest:
-    @staticmethod
-    cdef ZRequest new(
-        NevuCobject link,
-        on_hover_func,
-        on_unhover_func,
-        on_click_func,
-        on_keyup_func,
-        on_keyup_abandon_func,
-        on_scroll_func
-    )
-    cdef object _link_ref
-    cdef public object on_hover_func
-    cdef public object on_unhover_func
-    cdef public object on_click_func
-    cdef public object on_scroll_func
-    cdef public object on_keyup_func
-    cdef public object on_keyup_abandon_func
-    cdef object __weakref__
-    cdef object get_link(self)
+cdef class PointerRouter:
+    cdef list subscribers
+    cdef dict subs_indexes
+    cdef int[:, ::1] rects
+    cdef short[::1] zs
+    cdef bint skip_update, dirty
+    cdef int capacity
+    cdef NevuCobject hovered_obj
+    cdef NevuCobject clicked_obj
 
-cdef class ZSystem:
-    cdef list _registered_requests
-    cdef public object last_hovered_request
-    cdef public object clicked_request
-    cdef public list live_requests
-    cdef public bint is_dirty
+    cdef void _create_arrays(self, int length)
+    cdef void rebuild(self)
+    cdef Py_ssize_t get_winner_idx(self, nv_vector2_t mouse_pos)
 
-    cdef np.ndarray rects_data
-    cdef np.ndarray z_indices
-    cdef int[:, ::1] rects_view
-    cdef short[::1] z_view
-
-    cdef void c_mark_dirty(self) nogil
-    cdef void _reset_arrays(self)
-    cpdef void add(self, ZRequest z_request)
-    cdef void _rebuild_arrays(self)
-    cpdef void drop_request(self, ZRequest z_request)
-    cpdef mark_dirty(self)
-    cpdef list get_active_requests(self)
-    cpdef cycle(self, Vector2 mouse_pos, bint mouse_down, bint mouse_up, bint any_wheel, bint wheel_down)
-    cdef ZRequest request_cycle(self, Vector2 mouse_pos, bint any_wheel, bint wheel_down)
-    cpdef void _debug_draw_raylib(self)
+    cpdef void add(self, NevuCobject nevu_object)
+    cpdef void remove(self, NevuCobject nevu_object)
+    cpdef void mark_dirty(self)
+    cpdef void update_position(self, NevuCobject nevu_object)
+    cpdef void update_rect(self, NevuCobject nevu_object)
+    cpdef void update_z(self, NevuCobject nevu_object)
+    cpdef void update(self, NevuCobject nevu_object)
+    cpdef bint is_clicked(self, NevuCobject nevu_object)
+    cpdef bint is_hovered(self, NevuCobject nevu_object)
