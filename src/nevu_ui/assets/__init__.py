@@ -1,3 +1,3 @@
-from . import font, shader
+from . import fonts, shaders
 
-__all__ = ["font", "shader"]
+__all__ = ["fonts", "shaders"]

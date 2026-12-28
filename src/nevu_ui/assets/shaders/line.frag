@@ -42,7 +42,7 @@ void main(){
     vec2 pixelPos = bboxPos + fragTexCoord * bboxSize;
     float d = sdf_oriented_box(pixelPos, p1, p2, thickness, radius);
     float aa = max(fwidth(d), 1e-4) * 0.707;
-    float alpha = smoothstep(aa, -aa, d);
+    float alpha = smoothstep(-aa, aa, -d);
 
     if (alpha <= 0.0) {
         discard;

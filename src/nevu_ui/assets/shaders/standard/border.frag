@@ -5,12 +5,10 @@ in vec4 fragColor;
 out vec4 finalColor;
 
 uniform sampler2D texture0;
-uniform vec4 colDiffuse;
-
-uniform vec2 rectSize;
-uniform vec4 radius;
-uniform vec4 borderColor;
+uniform vec2 size;
+uniform vec4 color;
 uniform float thickness;
+uniform vec4 radii;
 
 float calculate_dist(vec2 p, vec2 b, vec4 r){
     vec2 s = step(0.0, p);
@@ -26,14 +24,14 @@ float calculate_dist(vec2 p, vec2 b, vec4 r){
 }
 
 void main(){
-    vec2 half_size = rectSize * 0.5;
-    vec2 pos = fragTexCoord * rectSize - half_size;
-    float dist = calculate_dist(pos, half_size, radius);
+    vec2 half_size = size * 0.5;
+    vec2 pos = fragTexCoord * size - half_size;
+    float dist = calculate_dist(pos, half_size, radii);
     float anti_aliasing = max(fwidth(dist), 1e-4) * 0.707;
     float alpha = smoothstep(-anti_aliasing, anti_aliasing, -dist);
     float border_mix = smoothstep(-thickness - anti_aliasing, -thickness + anti_aliasing, dist);
-    vec4 texture_color = texture(texture0, fragTexCoord) * fragColor * colDiffuse;
+    vec4 texture_color = texture(texture0, fragTexCoord) * fragColor;
     texture_color.rgb *= texture_color.a;
-    vec4 premultiplied_border = vec4(borderColor.rgb * borderColor.a, borderColor.a);
+    vec4 premultiplied_border = vec4(color.rgb * color.a, color.a);
     finalColor = mix(texture_color, premultiplied_border, border_mix) * alpha;
 }
